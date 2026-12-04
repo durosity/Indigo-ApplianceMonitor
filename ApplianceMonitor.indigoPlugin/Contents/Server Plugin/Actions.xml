@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<Actions>
+
+    <!-- ===================================================================== -->
+    <!-- SET STATE ACTIONS                                                      -->
+    <!-- ===================================================================== -->
+
+    <Action id="setStateIdle" uiPath="ApplianceMonitor ▸ Set State">
+        <Name>Set Appliance to Idle</Name>
+        <CallbackMethod>set_state_idle</CallbackMethod>
+        <ConfigUI>
+            <Field id="applianceDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="setStateRunning" uiPath="ApplianceMonitor ▸ Set State">
+        <Name>Set Appliance to Running</Name>
+        <CallbackMethod>set_state_running</CallbackMethod>
+        <ConfigUI>
+            <Field id="applianceDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="setStateFinished" uiPath="ApplianceMonitor ▸ Set State">
+        <Name>Set Appliance to Finished</Name>
+        <CallbackMethod>set_state_finished</CallbackMethod>
+        <ConfigUI>
+            <Field id="applianceDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="setStateUnloaded" uiPath="ApplianceMonitor ▸ Set State">
+        <Name>Set Appliance to Unloaded</Name>
+        <CallbackMethod>set_state_unloaded</CallbackMethod>
+        <ConfigUI>
+            <Field id="applianceDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="setStateStuck" uiPath="ApplianceMonitor ▸ Set State">
+        <Name>Set Appliance to Stuck / Fault</Name>
+        <CallbackMethod>set_state_stuck</CallbackMethod>
+        <ConfigUI>
+            <Field id="applianceDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- ===================================================================== -->
+    <!-- STATISTICS ACTIONS                                                     -->
+    <!-- ===================================================================== -->
+
+    <Action id="resetCycleStats" uiPath="ApplianceMonitor ▸ Statistics">
+        <Name>Reset Cycle Statistics</Name>
+        <CallbackMethod>reset_cycle_stats</CallbackMethod>
+        <ConfigUI>
+            <Field id="applianceDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="resetCycleCount" uiPath="ApplianceMonitor ▸ Statistics">
+        <Name>Reset Cycle Count</Name>
+        <CallbackMethod>reset_cycle_count</CallbackMethod>
+        <ConfigUI>
+            <Field id="applianceDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+</Actions>

@@ -1,0 +1,324 @@
+<?xml version="1.0"?>
+<Devices>
+    <Device type="sensor" id="applianceMonitor">
+        <Name>Appliance Monitor</Name>
+        <UiDisplayStateId>applianceState</UiDisplayStateId>
+        <ConfigUI>
+
+            <!-- ============================================================ -->
+            <!-- PRESET                                                        -->
+            <!-- ============================================================ -->
+            <Field id="labelPreset" type="label">
+                <Label>Select a device type and click Load Defaults to pre-fill threshold values. You can adjust them afterwards.</Label>
+            </Field>
+
+            <Field id="deviceType" type="menu" defaultValue="washing_machine">
+                <Label>Device Type:</Label>
+                <List>
+                    <Option value="washing_machine">Washing Machine</Option>
+                    <Option value="dishwasher">Dishwasher</Option>
+                    <Option value="tumble_dryer">Tumble Dryer</Option>
+                    <Option value="oven">Oven</Option>
+                    <Option value="custom">Custom</Option>
+                </List>
+            </Field>
+
+            <Field id="loadPresetButton" type="button">
+                <Label> </Label>
+                <Title>Load Preset Defaults</Title>
+                <CallbackMethod>preset_selected</CallbackMethod>
+            </Field>
+
+            <Field id="sep1" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- POWER DEVICE                                                  -->
+            <!-- ============================================================ -->
+            <Field id="labelPower" type="label">
+                <Label>Select the smart plug or energy monitor that reports wattage for this appliance.</Label>
+            </Field>
+
+            <Field id="powerDeviceId" type="menu" defaultValue="">
+                <Label>Power Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>power_device_selected</CallbackMethod>
+            </Field>
+
+            <Field id="powerStateKey" type="menu" defaultValue="curEnergyLevel">
+                <Label>Power State Key:</Label>
+                <List class="self" filter="" method="get_power_states" dynamicReload="true"/>
+            </Field>
+
+            <Field id="sep2" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- THRESHOLDS                                                    -->
+            <!-- ============================================================ -->
+            <Field id="labelThresholds" type="label">
+                <Label>Fallback thresholds used when no profiles are learned. Once you've learned at least one profile, the plugin uses a permissive envelope across all profiles for start/stop detection, and per-profile thresholds during cycle matching. You can ignore these once you have profiles.</Label>
+            </Field>
+
+            <Field id="startThreshold" type="textfield" defaultValue="10">
+                <Label>Start Threshold (W):</Label>
+                <Description>Power must rise above this value to consider the appliance started.</Description>
+            </Field>
+
+            <Field id="startDebounceTime" type="textfield" defaultValue="30">
+                <Label>Start Debounce (seconds):</Label>
+                <Description>Power must stay above threshold for this long before marking as Running. Prevents false starts from brief spikes.</Description>
+            </Field>
+
+            <Field id="stopThreshold" type="textfield" defaultValue="5">
+                <Label>Stop Threshold (W):</Label>
+                <Description>Power must fall below this value to consider the cycle potentially finished.</Description>
+            </Field>
+
+            <Field id="stopDebounceTime" type="textfield" defaultValue="120">
+                <Label>Stop Debounce (seconds):</Label>
+                <Description>Power must stay below threshold for this long before marking as Finished.</Description>
+            </Field>
+
+            <Field id="minimumRunTime" type="textfield" defaultValue="300">
+                <Label>Minimum Run Time (seconds):</Label>
+                <Description>Cycle must have run for at least this long before it can be marked Finished. Prevents short glitches ending a cycle early.</Description>
+            </Field>
+
+            <Field id="pollInterval" type="textfield" defaultValue="10">
+                <Label>Poll Interval (seconds):</Label>
+                <Description>How often to check the power reading. 5–15 seconds recommended.</Description>
+            </Field>
+
+            <Field id="sep3" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- AUTO-LEARN PROFILES                                           -->
+            <!-- ============================================================ -->
+            <Field id="labelLearnHeader" type="label">
+                <Label>Auto-Learn Profiles  ——————————————————————————————————</Label>
+            </Field>
+
+            <Field id="labelLearn" type="label">
+                <Label>Record a full appliance cycle and the plugin will analyse it to build a profile (signature + thresholds). Add one profile per programme you want detected (e.g. Quick 30, Cottons 60). When running, the plugin matches the live cycle against all profiles continuously and updates the matchConfidence state. Save the device config before pressing Start Learning.</Label>
+            </Field>
+
+            <Field id="learnProfileName" type="textfield" defaultValue="">
+                <Label>Profile Name:</Label>
+                <Description>e.g. "Cottons 60", "Quick 30", "Eco 40"</Description>
+            </Field>
+
+            <Field id="learnDurationMins" type="textfield" defaultValue="60">
+                <Label>Cycle Duration (minutes):</Label>
+                <Description>How long the appliance programme runs. Learning auto-stops at this time.</Description>
+            </Field>
+
+            <Field id="startLearnButton" type="button">
+                <Label> </Label>
+                <Title>Start Learning</Title>
+                <CallbackMethod>start_learning</CallbackMethod>
+            </Field>
+
+            <Field id="cancelLearnButton" type="button">
+                <Label> </Label>
+                <Title>Cancel Learning</Title>
+                <CallbackMethod>cancel_learning</CallbackMethod>
+            </Field>
+
+            <Field id="learnStatus" type="label">
+                <Label> </Label>
+            </Field>
+
+            <Field id="labelManageProfiles" type="label">
+                <Label>Saved profiles for this device:</Label>
+            </Field>
+
+            <Field id="deleteProfileName" type="menu" defaultValue="-">
+                <Label>Profile:</Label>
+                <List class="self" filter="" method="list_profiles_for_menu" dynamicReload="true"/>
+            </Field>
+
+            <Field id="deleteProfileButton" type="button">
+                <Label> </Label>
+                <Title>Delete Selected Profile</Title>
+                <CallbackMethod>delete_selected_profile</CallbackMethod>
+            </Field>
+
+            <Field id="sepLearn" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- HIGH / LOW SUB-STATES                                        -->
+            <!-- ============================================================ -->
+            <Field id="enableHighLowStates" type="checkbox" defaultValue="false">
+                <Label>High/Low Power Sub-States:</Label>
+                <Description>Track whether the appliance is in a high-power phase (e.g. heating) vs low-power phase (e.g. tumbling/rinsing). Exposes a runningHigh state.</Description>
+            </Field>
+
+            <Field id="highPowerThreshold" type="textfield" defaultValue="500" visibleBindingId="enableHighLowStates" visibleBindingValue="true">
+                <Label>High Power Threshold (W):</Label>
+                <Description>Power above this is considered the high-power phase.</Description>
+            </Field>
+
+            <Field id="sep4" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- STUCK DETECTION                                               -->
+            <!-- ============================================================ -->
+            <Field id="enableStuckDetection" type="checkbox" defaultValue="true">
+                <Label>Stuck / Fault Detection:</Label>
+                <Description>Flag the appliance as Stuck if it runs for longer than the maximum time below. Useful for detecting a frozen programme or fault.</Description>
+            </Field>
+
+            <Field id="stuckMaxRunTime" type="textfield" defaultValue="180" visibleBindingId="enableStuckDetection" visibleBindingValue="true">
+                <Label>Maximum Run Time Before Stuck (minutes):</Label>
+            </Field>
+
+            <Field id="sep5" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- DOOR SENSOR                                                   -->
+            <!-- ============================================================ -->
+            <Field id="doorSensorEnabled" type="checkbox" defaultValue="false">
+                <Label>Monitor Door / Lid Sensor:</Label>
+                <Description>When enabled the plugin watches for the door opening after a cycle completes (Unloaded state), then resets to Idle when the door closes again.</Description>
+            </Field>
+
+            <Field id="doorSensorDeviceId" type="menu" defaultValue="" visibleBindingId="doorSensorEnabled" visibleBindingValue="true">
+                <Label>Door Sensor Device:</Label>
+                <List class="indigo.devices"/>
+                <CallbackMethod>door_device_selected</CallbackMethod>
+            </Field>
+
+            <Field id="doorSensorStateKey" type="menu" defaultValue="onOffState" visibleBindingId="doorSensorEnabled" visibleBindingValue="true">
+                <Label>Door State Key:</Label>
+                <List class="self" filter="" method="get_door_states" dynamicReload="true"/>
+            </Field>
+
+            <Field id="doorOpenValue" type="textfield" defaultValue="true" visibleBindingId="doorSensorEnabled" visibleBindingValue="true">
+                <Label>Value When Door Open:</Label>
+                <Description>The value of the state key that indicates the door is open. Typically: true, open, or 1.</Description>
+            </Field>
+
+            <Field id="sep6" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- NOTIFICATIONS                                                 -->
+            <!-- ============================================================ -->
+            <Field id="enableLongRunningAlert" type="checkbox" defaultValue="false">
+                <Label>Long Running Alert:</Label>
+                <Description>Fire a trigger if the cycle is still running after a set time. Useful to catch forgotten loads.</Description>
+            </Field>
+
+            <Field id="longRunningMinutes" type="textfield" defaultValue="120" visibleBindingId="enableLongRunningAlert" visibleBindingValue="true">
+                <Label>Alert After (minutes):</Label>
+            </Field>
+
+            <Field id="enableUnloadReminder" type="checkbox" defaultValue="false">
+                <Label>Unload Reminder:</Label>
+                <Description>Fire a trigger if the cycle has finished but the appliance has not been unloaded after a set time.</Description>
+            </Field>
+
+            <Field id="unloadReminderMinutes" type="textfield" defaultValue="30" visibleBindingId="enableUnloadReminder" visibleBindingValue="true">
+                <Label>Remind After (minutes):</Label>
+            </Field>
+
+            <Field id="sep7" type="separator"/>
+
+            <!-- ============================================================ -->
+            <!-- STATISTICS                                                    -->
+            <!-- ============================================================ -->
+            <Field id="trackStats" type="checkbox" defaultValue="true">
+                <Label>Track Cycle Statistics:</Label>
+                <Description>Record duration, energy used (kWh), peak power, and cycle count for each completed cycle.</Description>
+            </Field>
+
+            <Field id="sep8" type="separator"/>
+
+            <Field id="debugLogging" type="checkbox" defaultValue="false">
+                <Label>Enable Debug Logging:</Label>
+            </Field>
+
+        </ConfigUI>
+
+        <States>
+            <State id="applianceState">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Appliance State Changes</TriggerLabel>
+                <ControlPageLabel>Appliance State</ControlPageLabel>
+            </State>
+            <State id="currentPower">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Current Power Changes</TriggerLabel>
+                <ControlPageLabel>Current Power (W)</ControlPageLabel>
+            </State>
+            <State id="cycleStartTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Cycle Start Time Changes</TriggerLabel>
+                <ControlPageLabel>Cycle Start Time</ControlPageLabel>
+            </State>
+            <State id="cycleDuration">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Cycle Duration Changes</TriggerLabel>
+                <ControlPageLabel>Cycle Duration (min)</ControlPageLabel>
+            </State>
+            <State id="cycleEnergyUsed">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Cycle Energy Changes</TriggerLabel>
+                <ControlPageLabel>Cycle Energy (kWh)</ControlPageLabel>
+            </State>
+            <State id="peakPower">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Peak Power Changes</TriggerLabel>
+                <ControlPageLabel>Peak Power (W)</ControlPageLabel>
+            </State>
+            <State id="cycleCount">
+                <ValueType>Integer</ValueType>
+                <TriggerLabel>Cycle Count Changes</TriggerLabel>
+                <ControlPageLabel>Total Cycles</ControlPageLabel>
+            </State>
+            <State id="lastCycleDate">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Cycle Date Changes</TriggerLabel>
+                <ControlPageLabel>Last Cycle Date</ControlPageLabel>
+            </State>
+            <State id="lastCycleDuration">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Last Cycle Duration Changes</TriggerLabel>
+                <ControlPageLabel>Last Cycle Duration (min)</ControlPageLabel>
+            </State>
+            <State id="lastCycleEnergy">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Last Cycle Energy Changes</TriggerLabel>
+                <ControlPageLabel>Last Cycle Energy (kWh)</ControlPageLabel>
+            </State>
+            <State id="lastCyclePeak">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Last Cycle Peak Power Changes</TriggerLabel>
+                <ControlPageLabel>Last Cycle Peak Power (W)</ControlPageLabel>
+            </State>
+            <State id="doorIsOpen">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Door State Changes</TriggerLabel>
+                <ControlPageLabel>Door Open</ControlPageLabel>
+            </State>
+            <State id="runningHigh">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>High Power Phase Changes</TriggerLabel>
+                <ControlPageLabel>Running High Power</ControlPageLabel>
+            </State>
+            <State id="activeProfile">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Active Profile Changes</TriggerLabel>
+                <ControlPageLabel>Active Profile</ControlPageLabel>
+            </State>
+            <State id="matchConfidence">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Match Confidence Changes</TriggerLabel>
+                <ControlPageLabel>Match Confidence (0-1)</ControlPageLabel>
+            </State>
+            <State id="lastCycleProfile">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Cycle Profile Changes</TriggerLabel>
+                <ControlPageLabel>Last Cycle Profile</ControlPageLabel>
+            </State>
+        </States>
+    </Device>
+</Devices>

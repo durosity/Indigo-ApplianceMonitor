@@ -25,7 +25,7 @@ The auto-learn system records the power signature of each programme your applian
 
 ## Installing
 
-1. Double-click the `.indigoplugin` bundle to install in Indigo.
+1. Download the latest `ApplianceMonitor.vX.X.X.indigoPlugin.zip` from [Releases](https://github.com/Durosity/Indigo-ApplianceMonitor/releases), unzip it, and double-click `ApplianceMonitor.indigoPlugin` to install in Indigo. Requires Indigo 2022.1 or later.
 2. Enable the plugin from **Plugins → ApplianceMonitor → Enable**.
 
 ---
@@ -38,11 +38,11 @@ The auto-learn system records the power signature of each programme your applian
 
 ### Device Type preset
 
-Pick the closest preset from the dropdown (washing machine, dishwasher, tumble dryer, oven, etc.) and click **Load Preset**. This fills in sensible default thresholds. You can fine-tune these or — better — use auto-learn (see below) to replace them with values measured from your actual appliance.
+Pick the closest preset from the **Device Type** dropdown (washing machine, dishwasher, tumble dryer, oven, or custom) and click **Load Preset Defaults**. This fills in sensible default thresholds. You can fine-tune these or — better — use auto-learn (see below) to replace them with values measured from your actual appliance.
 
 ### Power source
 
-- **Power Monitoring Device**: pick the smart plug / energy device.
+- **Power Device**: pick the smart plug / energy device.
 - **Power State Key**: the state on that device that reports current watts (often `curEnergyLevel` for Insteon energy devices, or `power` / `powerW` on others). The dropdown updates once you pick the device.
 - **Poll Interval**: how often to read the power value. 10 seconds is a good default — lower uses more CPU, higher might miss short power dips.
 
@@ -52,17 +52,22 @@ These are what the plugin uses when you have no learned profiles. Once you've le
 
 ### Door sensor (optional)
 
-Tick **Enable Door Sensor** if you have one. Pick the sensor device and the state that goes true when the door opens. This lets the plugin distinguish "cycle finished but not unloaded" from "cycle finished and unloaded".
+Tick **Monitor Door / Lid Sensor** if you have one. Pick the sensor device, the state to watch, and the value that state has when the door is open (typically `true`, `open` or `1`). This lets the plugin distinguish "cycle finished but not unloaded" from "cycle finished and unloaded".
 
 ### Alerts (optional)
 
 - **Long Running Alert**: fires if a cycle runs longer than the threshold you set (handy for catching wash cycles that hang).
-- **Stuck Detection**: marks the device as `stuck` if the cycle exceeds the max run time (a more serious version of long-running — escalate it differently).
+- **Stuck / Fault Detection**: marks the device as `stuck` if the cycle exceeds the maximum run time (a more serious version of long-running — escalate it differently). Your setting always applies; once you've learned profiles, the plugin may allow longer if a learned programme legitimately runs longer than your setting. The device recovers to `idle` by itself when power drops.
 - **Unload Reminder**: fires N minutes after cycle completion if the door hasn't been opened (your "go and empty the washing machine" nudge).
 
 ### High/Low sub-state (optional)
 
 When enabled, the plugin tracks whether the appliance is in a high-power phase (heating, etc.) vs low-power (tumbling, rinsing). Useful if you want triggers based on the heating stage rather than just running/finished.
+
+### Other settings
+
+- **Track Cycle Statistics**: records duration, energy (kWh), peak power and the cycle count for each completed cycle.
+- **Enable Debug Logging**: extra detail in the Indigo log for this device (debounce decisions, profile match changes).
 
 **Save the device.** It should now show as `idle` in Indigo.
 
@@ -78,7 +83,7 @@ This is where the plugin gets clever. Instead of guessing thresholds, it measure
 2. Scroll to the **Auto-Learn Profiles** section.
 3. **Profile Name**: name this programme — e.g. `Cottons 60`, `Quick 30`, `Eco 40`, `Heavy Wash`. Be specific; you'll want to tell them apart later.
 4. **Cycle Duration (minutes)**: roughly how long this programme runs. Round up generously — if a cycle says 1h45m on the appliance, set 110 minutes. The plugin auto-stops at this time, so giving extra buffer is fine; cutting it short will truncate the profile.
-5. Click **Start Learning**. The config closes.
+5. Click **Start Learning**. The status line under the buttons confirms it's started. Close the dialog with **Save** or **Cancel** — either is fine, learning carries on.
 6. **Immediately start the appliance programme** you're learning.
 7. The device state in Indigo will show `learning` while it's recording. Progress is logged to the Indigo log every minute.
 8. When the duration elapses, the plugin analyses the trace and saves the profile. You'll see something like this in the log:
@@ -90,6 +95,8 @@ This is where the plugin gets clever. Instead of guessing thresholds, it measure
    ```
 
 9. The device returns to `idle`.
+
+To stop a learning session early without saving a profile, open the device config and click **Cancel Learning**.
 
 Repeat for every programme you regularly use. **You don't need to learn every possible programme** — just the ones you actually run. The plugin's permissive envelope means even unfamiliar programmes will still get detected as "running" and "finished" — they just won't have a profile name attached.
 
@@ -107,8 +114,10 @@ Open the device config and scroll to **Saved profiles for this device**. The dro
 If you want to inspect or edit the raw data, profiles live in JSON files in:
 
 ```
-~/Library/Application Support/Perceptive Automation/Indigo X/Preferences/Plugins/com.durosity.appliancemonitor/
+/Library/Application Support/Perceptive Automation/Indigo <version>/Preferences/Plugins/com.durosity.indigoplugin.appliancemonitor/
 ```
+
+(v1.1.0 and earlier used a folder called `com.durosity.appliancemonitor`; v1.1.1 moves any profiles from there automatically.)
 
 One file per device, named `device_<deviceID>_profiles.json`. They contain the signature, suggested thresholds, and the full raw power trace.
 
@@ -126,7 +135,9 @@ Once you've learned at least one profile, here's what happens when you run an ap
 6. **Power drops** below the stop threshold and stays there for the stop debounce period (the long-pause-tolerance). For washing machines this can be 2-3 minutes — they pause between rinses.
 7. **Finished** — `applianceState` becomes `finished`, cycle stats are saved, the trigger **Cycle Complete** fires. `lastCycleProfile` now holds the matched profile name.
 8. **Unloaded** (if door sensor enabled) — opening the door moves the device to `unloaded` and fires **Door Opened (Unloaded)**.
-9. **Back to idle** — closing the door (or after a delay if no door sensor) returns the device to `idle`, ready for the next cycle.
+9. **Back to idle** — closing the door after unloading returns the device to `idle` and fires **Returned to Idle**.
+
+Without a door sensor the device stays `finished` (so you can see the last cycle has finished) until the next cycle starts, which is detected directly from `finished`. If the door is left open to air after unloading, the next cycle is detected from `unloaded` in the same way. You can also return it to `idle` at any time with the **Set Appliance to Idle** action.
 
 ---
 
@@ -143,6 +154,7 @@ The most useful trigger events:
 | **Long Running Alert** | Cycle exceeds expected duration | Investigate (jammed cycle, didn't drain, etc.) |
 | **Stuck / Fault Detected** | Cycle wildly exceeds max run time | Urgent alert — appliance may have faulted |
 | **Profile Match Changed** | Matched profile switches mid-cycle | Adjust ETA notifications based on which programme is now matched |
+| **Returned to Idle** | Device goes back to idle (door closed after unloading, stuck recovery, or the Set Idle action) | Turn off a status light |
 | **New Profile Learned** | Learning session completes | Log that a new profile is available |
 
 ### Acting on which profile completed
@@ -179,7 +191,7 @@ For end-of-cycle triggers, confidence is usually high (the full trace has been o
 The plugin exposes these actions in **Indigo → Action Group editor → ApplianceMonitor**:
 
 - **Set State: Idle / Running / Finished / Unloaded / Stuck** — force a state change. Handy for testing automations without running a real cycle.
-- **Reset Cycle Stats** — zero out the current cycle's energy/duration/peak values.
+- **Reset Cycle Statistics** — zero out the current cycle's energy/duration/peak values and the last-cycle date, duration, energy and peak.
 - **Reset Cycle Count** — zero out the total cycle counter.
 
 ---
@@ -199,10 +211,13 @@ This is most common in the first 10–15 minutes when programmes look identical.
 Either you only have one profile (no comparison possible, confidence stays modest) or your profiles are very similar. The score gap between best and second-best match drives confidence — closely-matched profiles produce low confidence by design.
 
 **`UI dynamic list function returned illegal ID string` in the log.**
-You're running v1.0.0. Upgrade to v1.1.0.
+You're running v1.0.0. Upgrade to the latest release.
 
-**The device shows `learning` after a plugin restart but isn't actually learning.**
-Restarts mid-learning are now handled cleanly in v1.1.0 (the device resets to `idle` automatically). If you see this on v1.0.x, just open the device config and toggle a setting to force a state refresh.
+**The device never leaves `finished`.**
+On v1.1.0 a device without a door sensor (or with the door left open after unloading) could never detect another cycle. Fixed in v1.1.1 — upgrade.
+
+**The plugin was restarted during a cycle.**
+From v1.1.1 the cycle carries on from its original start time. The power trace from before the restart isn't kept, so profile matching for that cycle starts afresh. If the plugin restarts during learning, the session can't be recovered and the device resets to `idle` — just start learning again.
 
 ---
 

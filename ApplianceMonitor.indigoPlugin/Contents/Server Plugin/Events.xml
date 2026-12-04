@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<Events>
+
+    <Event id="cycleStarted">
+        <Name>Cycle Started</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="cycleComplete">
+        <Name>Cycle Complete</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="doorOpened">
+        <Name>Door Opened (Unloaded)</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="backToIdle">
+        <Name>Returned to Idle</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="stuckDetected">
+        <Name>Stuck / Fault Detected</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="longRunningAlert">
+        <Name>Long Running Alert</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="unloadReminder">
+        <Name>Unload Reminder</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="profileMatched">
+        <Name>Profile Match Changed</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+            <Field id="labelProfileMatched" type="label">
+                <Label>Fires whenever the matched profile changes during a cycle. Check the activeProfile and matchConfidence states to see the current match.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="profileLearned">
+        <Name>New Profile Learned</Name>
+        <ConfigUI>
+            <Field id="monitoredDeviceId" type="menu">
+                <Label>Appliance Device:</Label>
+                <List class="indigo.devices" filter="self.applianceMonitor"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+</Events>
