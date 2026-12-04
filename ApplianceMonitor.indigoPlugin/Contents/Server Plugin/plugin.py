@@ -75,6 +75,21 @@ NON_COMM_PROPS = {
 
 LEGACY_PROFILE_FOLDER = "com.durosity.appliancemonitor"
 
+# SQL Logger: states that change every poll during a cycle (or with standby
+# power while idle). Only recorded when the device's "Log power history" is on;
+# every other state changes at most a few times per cycle and is always recorded.
+SQL_METRIC_STATES = {
+    "currentPower", "cycleDuration", "cycleEnergyUsed", "peakPower", "matchConfidence",
+}
+
+
+def sql_ignore_list(log_history):
+    """Comma-separated sqlLoggerIgnoreStates value, with .ui companions, sorted so it's stable."""
+    if log_history:
+        return ""
+    return ", ".join(name for sid in sorted(SQL_METRIC_STATES) for name in (sid, f"{sid}.ui"))
+
+
 STATE_IMAGE_MAP = {
     STATE_IDLE:      indigo.kStateImageSel.SensorOff,
     STATE_LEARNING:  indigo.kStateImageSel.SensorOn,
@@ -469,9 +484,23 @@ class Plugin(indigo.PluginBase):
         self.device_tracking[device.id] = tracking
 
         self._restore_tracking_state(device, tracking)
+        self._apply_sql_logger_props(device)
 
         # Start background poll thread
         self._start_poll_thread(device)
+
+    def _apply_sql_logger_props(self, device):
+        """Keep per-poll states out of the SQL Logger history unless the device's
+        "Log power history" option is on. Only writes when the value changes."""
+        try:
+            wanted = sql_ignore_list(bool(device.pluginProps.get("logHistory", False)))
+            props  = device.sharedProps
+            if props.get("sqlLoggerIgnoreStates", "") != wanted:
+                props["sqlLoggerIgnoreStates"] = wanted
+                device.replaceSharedPropsOnServer(props)
+                self.log_debug(f"  {device.name}: updated SQL Logger exclusions", device)
+        except Exception as e:
+            self.logger.error(f"  {device.name}: couldn't set SQL Logger exclusions — {e}")
 
     def _restore_tracking_state(self, device, tracking):
         """Rebuild in-memory tracking from the device's persisted states after a

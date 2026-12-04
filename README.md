@@ -67,6 +67,7 @@ When enabled, the plugin tracks whether the appliance is in a high-power phase (
 ### Other settings
 
 - **Track Cycle Statistics**: records duration, energy (kWh), peak power and the cycle count for each completed cycle.
+- **Log power history** (off by default): when on, Indigo's SQL Logger records current power, live cycle duration/energy/peak and match confidence, which change on every poll. Leave it off to keep the history database small; appliance state, profiles, door state and last-cycle results are always recorded either way.
 - **Enable Debug Logging**: extra detail in the Indigo log for this device (debounce decisions, profile match changes).
 
 **Save the device.** It should now show as `idle` in Indigo.

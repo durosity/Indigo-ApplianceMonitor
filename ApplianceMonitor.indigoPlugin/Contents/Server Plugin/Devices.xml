@@ -230,6 +230,15 @@
                 <Description>Record duration, energy used (kWh), peak power, and cycle count for each completed cycle.</Description>
             </Field>
 
+            <Field id="logHistory" type="checkbox" defaultValue="false">
+                <Label>Log power history:</Label>
+                <Description>Record live power and cycle progress in the SQL Logger history.</Description>
+            </Field>
+
+            <Field id="logHistoryHelp" type="label" fontSize="small" fontColor="darkgray">
+                <Label>Off keeps the history database small: current power, live cycle duration/energy/peak and match confidence change every poll and aren't recorded. Appliance state, profiles, door and last-cycle results are always recorded.</Label>
+            </Field>
+
             <Field id="sep8" type="separator"/>
 
             <Field id="debugLogging" type="checkbox" defaultValue="false">

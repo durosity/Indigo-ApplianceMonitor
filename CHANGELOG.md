@@ -1,5 +1,8 @@
 # ApplianceMonitor — Change Log
 
+## 1.1.2
+- New device option **Log power history** (off by default). When off, the states that change on every poll (`currentPower`, `cycleDuration`, `cycleEnergyUsed`, `peakPower`, `matchConfidence`) are excluded from Indigo's SQL Logger history via the device's `sqlLoggerIgnoreStates`, keeping the history database small. Appliance state, profiles, door state and last-cycle results are always recorded. Applied when the device starts, so existing devices pick it up after upgrading.
+
 ## 1.1.1
 - Fixed: a device without a door sensor stayed `finished` forever after its first cycle and never detected another one. The next cycle is now detected straight from `finished`.
 - Fixed: a device left `unloaded` (door left open to air) never detected the next cycle. It's now detected from `unloaded`.
